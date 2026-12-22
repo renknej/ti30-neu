@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <!-- Touch / iOS: kein Zoomen, Safe-Area-Unterstützung für Notch/Home-Indicator -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <!-- Apple Web-App -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TI-30">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Texas Instruments TI-30 (1976) – 8-stelliges rotes LED-Display, schwarze Tasten auf gebürsteter Aluminiumplatte, 5×8-Tastenraster, AOS. Reine Vanilla-Web-App für GitHub Pages.">
+  <title>TI-30 · 1976 — Texas Instruments</title>
+  <link rel="icon" href="data:,">
+  <!-- Relativer Pfad (GitHub Pages) -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="calculator" aria-label="Texas Instruments TI-30 Taschenrechner (1976)">
+
+    <!-- Display-Einheit: silberner Rahmen, rotes LED-Fenster, schwarzes
+         Texas-Instruments-Panel darunter — wie am Original (1976) -->
+    <div class="display-unit">
+      <section class="display" aria-label="LED-Display">
+        <div class="display__readout">
+          <span class="display__value" id="display" aria-label="Anzeige: 0">0</span>
+          <span class="display__exp" id="exponent" aria-hidden="true"></span>
+        </div>
+      </section>
+      <div class="display__brand">
+        <svg class="display__texas" viewBox="0 0 100 72" aria-hidden="true" focusable="false">
+          <path d="M10 8 H60 V20 L74 15 L92 26 L84 41 L71 47 L68 62 L52 60 L47 44 L35 52 L28 38 L13 30 Z" fill="#c9c9c9"/>
+          <text x="44" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#111">TI</text>
+        </svg>
+        <span class="display__brand-text">TEXAS&nbsp;INSTRUMENTS</span>
+      </div>
+    </div>
+
+    <!--
+      Tastenraster: exakt 5 × 8 = 40 Tasten, Reihenfolge und Belegung wie
+      am Original (1976). data-key = primäre Funktion, data-second =
+      Zweitfunktion hinter INV ("" = keine). Am Original steht die
+      Beschriftung schwarz/blau GEDRUCKT ÜBER der schwarzen, unbeschrifteten
+      Taste auf der Aluminiumplatte — Zweitfunktionen sind NICHT aufgedruckt
+      (nur im Handbuch). Deshalb: .key__label über .key__cap (schwarze Kappe).
+      INV: data-key="2nd" (interner Name bleibt, wie in calculator.js).
+    -->
+    <div class="keypad-plate">
+      <p class="keypad__model">TI-30</p>
+      <div class="keypad" role="group" aria-label="Tastatur">
+
+      <!-- Zeile 1: 1/x · x² · √ · OFF · ON/C -->
+      <button type="button" class="key" data-key="reciprocal" data-second="" aria-label="Kehrwert 1 durch x">
+        <span class="key__label">1/x</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="square" data-second="" aria-label="Quadrat x hoch 2">
+        <span class="key__label">x²</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="sqrt" data-second="" aria-label="Quadratwurzel">
+        <span class="key__label">√x</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="off" data-second="" aria-label="Aus">
+        <span class="key__label">OFF</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="on" data-second="" aria-label="Ein / Clear">
+        <span class="key__label">ON/C</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+
+      <!-- Zeile 2: INV · sin · cos · tan · DRG -->
+      <button type="button" class="key key--blue" data-key="2nd" data-second="" aria-label="INV: Zweitfunktionen">
+        <span class="key__label">INV</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key key--blue" data-key="sin" data-second="asin" aria-label="Sinus, INV: Arkussinus">
+        <span class="key__label">sin</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key key--blue" data-key="cos" data-second="acos" aria-label="Kosinus, INV: Arkuskosinus">
+        <span class="key__label">cos</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key key--blue" data-key="tan" data-second="atan" aria-label="Tangens, INV: Arkustangens">
+        <span class="key__label">tan</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="DRG" data-second="" aria-label="DRG: Winkelmaß DEG, RAD oder GRAD wechseln">
+        <span class="key__label">DRG</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+
+      <!-- Zeile 3: K · EE · log · ln · yˣ -->
+      <button type="button" class="key key--k" data-key="K" data-second="" aria-label="Konstante">
+        <span class="key__label">K</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key key--blue" data-key="EE" data-second="normal" aria-label="Exponentialeingabe, INV EE: Normalform">
+        <span class="key__label">EE↓</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key key--blue" data-key="log" data-second="10^x" aria-label="Logarithmus zur Basis 10, INV: 10 hoch x">
+        <span class="key__label">log</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key key--blue" data-key="ln" data-second="e^x" aria-label="Natürlicher Logarithmus, INV: e hoch x">
+        <span class="key__label">lnx</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key key--blue" data-key="power" data-second="nroot" aria-label="y hoch x, INV: n-te Wurzel">
+        <span class="key__label">yˣ</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+
+      <!-- Zeile 4: π · % · ( · ) · ÷ -->
+      <button type="button" class="key" data-key="pi" data-second="" aria-label="Pi">
+        <span class="key__label">π</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="percent" data-second="y-percent" aria-label="Prozent, INV: y Prozent">
+        <span class="key__label">%</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="lparen" data-second="" aria-label="Klammer auf">
+        <span class="key__label">(</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="rparen" data-second="" aria-label="Klammer zu">
+        <span class="key__label">)</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="divide" data-second="" aria-label="Dividieren">
+        <span class="key__label">÷</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+
+      <!-- Zeile 5: STO · 7 · 8 · 9 · × -->
+      <button type="button" class="key" data-key="STO" data-second="" aria-label="In Speicher speichern">
+        <span class="key__label">STO</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="7" data-second="fix7" aria-label="7, INV: Fix 7 Nachkommastellen">
+        <span class="key__label">7</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="8" data-second="fix-off" aria-label="8, INV: Fix aus">
+        <span class="key__label">8</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="9" data-second="fix-off" aria-label="9, INV: Fix aus">
+        <span class="key__label">9</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="multiply" data-second="" aria-label="Multiplizieren">
+        <span class="key__label">X</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+
+      <!-- Zeile 6: RCL · 4 · 5 · 6 · − -->
+      <button type="button" class="key" data-key="RCL" data-second="" aria-label="Aus Speicher abrufen">
+        <span class="key__label">RCL</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="4" data-second="fix4" aria-label="4, INV: Fix 4 Nachkommastellen">
+        <span class="key__label">4</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="5" data-second="fix5" aria-label="5, INV: Fix 5 Nachkommastellen">
+        <span class="key__label">5</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="6" data-second="fix6" aria-label="6, INV: Fix 6 Nachkommastellen">
+        <span class="key__label">6</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="subtract" data-second="" aria-label="Subtrahieren">
+        <span class="key__label">−</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+
+      <!-- Zeile 7: SUM · 1 · 2 · 3 · + -->
+      <button type="button" class="key" data-key="SUM" data-second="" aria-label="Anzeige zum Speicher addieren">
+        <span class="key__label">SUM</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="1" data-second="fix1" aria-label="1, INV: Fix 1 Nachkommastelle">
+        <span class="key__label">1</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="2" data-second="fix2" aria-label="2, INV: Fix 2 Nachkommastellen">
+        <span class="key__label">2</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="3" data-second="fix3" aria-label="3, INV: Fix 3 Nachkommastellen">
+        <span class="key__label">3</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="add" data-second="" aria-label="Addieren">
+        <span class="key__label">+</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+
+      <!-- Zeile 8: EXC · 0 · . · ± · = -->
+      <button type="button" class="key" data-key="EXC" data-second="factorial" aria-label="Anzeige und Speicher tauschen, INV: Fakultät">
+        <span class="key__label">EXC</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="0" data-second="fix-off" aria-label="0, INV: Fix aus">
+        <span class="key__label">0</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="." data-second="" aria-label="Dezimalpunkt">
+        <span class="key__label">.</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="negate" data-second="" aria-label="Vorzeichen wechseln">
+        <span class="key__label">+/−</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="key" data-key="equals" data-second="" aria-label="Ergebnis">
+        <span class="key__label">=</span>
+        <span class="key__cap" aria-hidden="true"></span>
+      </button>
+      </div>
+    </div>
+
+  </main>
+  <!-- Klassische Scripts (kein Modul), damit auch file:// funktioniert; audio.js vor calculator.js -->
+  <script src="audio.js"></script>
+  <script src="calculator.js"></script>
+  <!-- test.js nur bei ?test=1 (z. B. index.html?test=1) -->
+  <script>
+    if (new URLSearchParams(location.search).has('test')) {
+      var testScript = document.createElement('script');
+      testScript.src = 'test.js';
+      document.body.appendChild(testScript);
+    }
+  </script>
+</body>
+</html>

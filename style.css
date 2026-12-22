@@ -1,0 +1,325 @@
+/* ==========================================================================
+   TI-30 (1976, Erstausgabe) — nach Fotos des Originals:
+   schwarzer Kunststoffrahmen, silberner Display-Rahmen, rotes LED-Fenster,
+   schwarzes Texas-Instruments-Panel, hellbeige gebürstete Aluminiumplatte
+   mit GEDRUCKTEN Beschriftungen (schwarz, Funktionsreihen blau) ÜBER
+   schwarzen, unbeschrifteten Tasten. 5 × 8 Tasten.
+   KEIN Slimline (das ist erst das TI-30 II, 1981), keine Goldlinien,
+   keine Zweitfunktionen aufgedruckt, kein 2nd — am Original heißt die
+   Taste INV. Reine CSS-Oberfläche (kein JS).
+   ========================================================================== */
+
+:root {
+  --plate: #cbbd97;
+  --plate-light: #ded2b4;
+  --plate-dark: #b3a078;
+  --print-black: #171717;
+  --print-blue: #2e6da8;
+  --led-red: #ff2e1e;
+  --led-red-dim: #7a1a0e;
+  --led-bg: #1a0503;
+  --font-sans: ui-sans-system, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sat: env(safe-area-inset-top, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: calc(14px + var(--sat)) calc(12px + var(--sar))
+    calc(14px + var(--sab)) calc(12px + var(--sal));
+  background: radial-gradient(120% 90% at 50% 0%, #4a4a4a 0%, #2b2b2b 55%, #111 100%);
+  font-family: var(--font-sans);
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   Gehäuse — dicker schwarzer Kunststoffrahmen (hohes, schmales Gerät)
+   ========================================================================== */
+
+.calculator {
+  width: min(384px, 100%);
+  padding: 11px 12px 13px;
+  border-radius: 14px 14px 18px 18px;
+  background: linear-gradient(105deg, #050505 0%, #2e2e2e 7%, #101010 28%,
+    #1c1c1c 68%, #000 100%);
+  border: 1px solid #000;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -10px 22px rgba(0, 0, 0, 0.6),
+    0 24px 50px rgba(0, 0, 0, 0.65),
+    0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+/* Aus-Zustand (Hook für calculator.js): Display dunkel */
+.calculator--off .display__value,
+.calculator--off .display__exp {
+  color: var(--led-red-dim);
+  opacity: 0.35;
+  text-shadow: none;
+}
+
+/* INV verriegelt: die INV-Taste sieht gedrückt/aktiv aus */
+.calculator--inv .key[data-key="2nd"] .key__cap {
+  transform: translateY(2px);
+  outline: 2px solid rgba(46, 109, 168, 0.85);
+  outline-offset: 1px;
+}
+
+/* ==========================================================================
+   Display-Einheit — silberner Rahmen, rotes LED-Fenster, schwarzes Panel
+   ========================================================================== */
+
+.display-unit {
+  padding: 7px;
+  border-radius: 8px 8px 6px 6px;
+  background: linear-gradient(180deg, #ececec 0%, #c2c2c2 45%, #8a8a8a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.35),
+    0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+/* LED-Fenster: hoch, dunkelrot-transluzent, Ziffern nur in der Mitte —
+   am Original nehmen die Ziffern nur einen schmalen Streifen der Fensterhöhe
+   ein, darüber und darunter bleibt viel dunkles Rot. */
+.display {
+  display: flex;
+  align-items: center;
+  height: 86px;
+  padding: 0 18px;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 60, 30, 0.05) 0 2px, transparent 2px 4px),
+    linear-gradient(180deg, rgba(150, 30, 14, 0.45) 0%, #330a04 38%,
+      var(--led-bg) 70%, #120302 100%);
+  box-shadow:
+    inset 0 3px 12px rgba(0, 0, 0, 0.9),
+    inset 0 -1px 0 rgba(255, 90, 60, 0.12);
+}
+
+.display__readout {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 6px;
+  width: 100%;
+  min-height: 1.25em;
+}
+
+.display__value,
+.display__exp {
+  position: relative;
+  z-index: 1;
+}
+
+/* 7-Segment-Glyphen (SVG, von calculator.js erzeugt): wie am Original echte
+   Segment-Ziffern. Unbeleuchtete Segmente schimmern als dunkle Geister durch
+   die rote Filterfolie, beleuchtete leuchten rot mit engem Halo. */
+.display__value { color: var(--led-red); }
+.display__exp { color: var(--led-red); }
+
+.display__value svg.led { display: block; height: clamp(30px, 9vw, 36px); width: auto; }
+.display__exp svg.led { display: block; height: clamp(17px, 5vw, 22px); width: auto; }
+
+.led-ghost polygon { fill: rgba(255, 65, 45, 0.18); }
+.led-lit polygon { fill: currentColor; }
+.led-lit {
+  /* Dünner LED-Schimmer statt Bloß-Glow: nur ein enger Halo */
+  filter:
+    drop-shadow(0 0 2px rgba(255, 70, 50, 0.9))
+    drop-shadow(0 0 7px rgba(255, 45, 25, 0.5));
+}
+/* Aus-Zustand: kein Glow, nur gedämpfte Segmente */
+.calculator--off .led-lit { filter: none; }
+
+.display--flicker .display__value {
+  animation: led-flicker 0.2s linear 1;
+}
+@keyframes led-flicker {
+  0% { opacity: 1; }
+  25% { opacity: 0.25; }
+  50% { opacity: 0.9; }
+  75% { opacity: 0.4; }
+  100% { opacity: 1; }
+}
+
+/* Schwarzes, strukturiertes Panel unter dem Display */
+.display__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 14px;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #242424 0%, #111 55%, #050505 100%);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+.display__texas {
+  flex: none;
+  width: 34px;
+  height: 24px;
+}
+.display__brand-text {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #d8d8d8;
+  text-shadow: 0 1px 1px #000;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Tastenplatte — gebürstetes hellbeiges Aluminium, TI-30 oben rechts
+   ========================================================================== */
+
+.keypad-plate {
+  margin-top: 12px;
+  padding: 10px 12px 12px;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, var(--plate-light) 0%, var(--plate) 50%, var(--plate-dark) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.25),
+    0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.keypad__model {
+  margin: 0 2px 8px;
+  text-align: right;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--print-black);
+}
+
+/* ==========================================================================
+   Tastenraster 5 × 8 — jede Zelle: gedruckte Bezeichnung ÜBER schwarzer Kappe
+   ========================================================================== */
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.key {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 2px 6px;
+  min-height: 56px; /* Touch-Ziel */
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  /* feine gravierte Zellteilung wie auf der Originalplatte */
+  box-shadow: inset 0 0 0 1px rgba(96, 78, 46, 0.32);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.key:focus-visible {
+  outline: 2px solid var(--print-blue);
+  outline-offset: 1px;
+}
+
+/* K-Zelle ist am Original leicht dunkler hinterlegt */
+.key--k {
+  background: rgba(148, 112, 58, 0.38);
+}
+
+/* Gedruckte Bezeichnung auf der Platte — schwarz, Funktionsreihen blau */
+.key__label {
+  display: block;
+  min-height: 1.25em;
+  font-size: clamp(13px, 3.8vw, 15px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: var(--print-black);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  white-space: nowrap;
+}
+.key--blue .key__label {
+  color: var(--print-blue);
+}
+
+/* Schwarze, unbeschriftete Taste */
+.key__cap {
+  display: block;
+  width: 84%;
+  max-width: 56px;
+  height: clamp(22px, 6.5vw, 27px);
+  margin-top: 3px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #4a4a4a 0%, #141414 55%, #000 100%);
+  box-shadow:
+    0 3px 0 #000,
+    0 4px 6px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.05s ease, box-shadow 0.05s ease;
+  will-change: transform;
+}
+.key:active .key__cap,
+.key.is-pressed .key__cap { /* .is-pressed: Hook für pointerdown/up in audio.js */
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 #000,
+    inset 0 2px 5px rgba(0, 0, 0, 0.6),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* ==========================================================================
+   Responsiv / kurze Viewports
+   ========================================================================== */
+
+@media (max-height: 620px) {
+  body { place-items: start center; }
+  .calculator { padding-top: 9px; }
+  .key { min-height: 48px; padding-bottom: 4px; }
+  .key__cap { height: 20px; }
+  .display { height: 72px; }
+  .display__value svg.led { height: clamp(26px, 8vw, 32px); }
+  .display__exp svg.led { height: clamp(14px, 4.5vw, 18px); }
+  .display__brand { height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .key__cap { transition: none; }
+  .display--flicker .display__value { animation: none; }
+}
