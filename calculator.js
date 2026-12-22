@@ -68,6 +68,7 @@
   // ---------------------------------------------------------------------------
   var el = {
     display: null, exponent: null, displayBox: null, calculator: null,
+    ledPanel: null,
     ind2nd: null, indM: null, indK: null, indParen: null, indError: null,
     indDeg: null, indRad: null, indGrad: null, indBat: null, powerSwitch: null
   };
@@ -291,17 +292,19 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 7-Segment-LED-Rendering — wie am Original (1976): echte Segment-Ziffern
-  // (keine Textschrift), unbeleuchtete Segmente als dunkle Geister durch die
-  // rote Filterfolie. Erzeugt inline SVG pro Ziffernzeile.
+  // 7-Segment-LED-Stick — wie am Original (TI-30, 1976):
+  // Immer 8 Ziffernstellen (5 Mantisse + 2 Exponent + Vorzeichen), auch
+  // unbeleuchtete Stellen schimmern als dunkle Geister-8er durch das rote
+  // Filterglas. Echte Segment-Ziffern (keine Textschrift), inline SVG.
   // ---------------------------------------------------------------------------
-  var LED_CELL = 38;   // Zellenbreite je Ziffer in ViewBox-Einheiten
-  var LED_H = 3.2;     // halbe Segmentdicke
-  var LED_DOT = '33,54.5 36.5,58 33,61.5 29.5,58'; // Punkt unten rechts
+  var LED_CELL = 44;    // Zellenbreite je Ziffer in ViewBox-Einheiten
+  var LED_SLOTS = 8;    // physische Stellen des LED-Sticks
+  var LED_H = 2.5;      // halbe Segmentdicke
+  var LED_DOT = '38,46 41.5,49.5 38,53 34.5,49.5'; // Dezimalpunkt rechts unten
 
   function ledHSeg(cy) {
-    return '7,' + cy + ' 10.2,' + (cy - LED_H) + ' 25.8,' + (cy - LED_H) +
-      ' 29,' + cy + ' 25.8,' + (cy + LED_H) + ' 10.2,' + (cy + LED_H);
+    return '10,' + cy + ' 12.8,' + (cy - LED_H) + ' 27.2,' + (cy - LED_H) +
+      ' 30,' + cy + ' 27.2,' + (cy + LED_H) + ' 12.8,' + (cy + LED_H);
   }
   function ledVSeg(cx, y1, y2) {
     return cx + ',' + y1 + ' ' + (cx - LED_H) + ',' + (y1 + LED_H) + ' ' +
@@ -309,16 +312,16 @@
       (cx + LED_H) + ',' + (y2 - LED_H) + ' ' + (cx + LED_H) + ',' + (y1 + LED_H);
   }
   var LED_SEGPTS = {
-    a: ledHSeg(5), g: ledHSeg(32), d: ledHSeg(59),
-    f: ledVSeg(5, 8, 29), b: ledVSeg(31, 8, 29),
-    e: ledVSeg(5, 35, 56), c: ledVSeg(31, 35, 56),
-    // Zusatz für '+': Mittelschwanz + vertikaler Balken (Exponenten-Vorzeichen)
-    v: ledVSeg(18, 10, 29), m: ledVSeg(18, 35, 54)
+    a: ledHSeg(5), g: ledHSeg(27), d: ledHSeg(49),
+    f: ledVSeg(8, 8, 24), b: ledVSeg(32, 8, 24),
+    e: ledVSeg(8, 30, 46), c: ledVSeg(32, 30, 46),
+    // Mittelbalken für '+': Exponenten-/Vorzeichen
+    v: ledVSeg(20, 10, 44)
   };
   var LED_GLYPHS = {
     '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abcdg', '4': 'bcfg',
     '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg',
-    '-': 'g', 'E': 'adefg', 'r': 'eg', '+': 'gvm'
+    '-': 'g', 'E': 'adefg', 'r': 'eg', '+': 'gv'
   };
 
   var LED_NS = 'http://www.w3.org/2000/svg';
@@ -336,73 +339,94 @@
     return g;
   }
 
-  // Erzeugt das SVG-Element für eine Ziffernfolge (eine Zelle je Zeichen).
-  function ledSVG(str) {
-    var s = String(str);
+  // Ziffernfolge in Zellen zerlegen; Dezimalpunkte hängen rechts an der
+  // vorangehenden Zelle (verbrauchen keine eigene Stelle).
+  function ledPushString(cells, str, dropE) {
+    var s = String(str || '');
+    if (dropE && s.charAt(0) === 'E') s = s.slice(1);
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch === '.') {
+        if (cells.length) cells[cells.length - 1].dot = true;
+        else cells.push({ ch: '', dot: true });
+      } else {
+        cells.push({ ch: ch, dot: false });
+      }
+    }
+  }
+
+  // Erzeugt den kompletten 8-stelligen LED-Stick als SVG. Kürzere Anzeigen
+  // werden rechtsbündig gesetzt, links bleiben Geister-8er stehen.
+  function ledSVG(cells) {
+    var slots = Math.max(LED_SLOTS, cells.length);
+    var pad = slots - cells.length;
     var svg = document.createElementNS(LED_NS, 'svg');
     svg.setAttribute('class', 'led');
-    svg.setAttribute('viewBox', '0 0 ' + (s.length * LED_CELL) + ' 64');
+    svg.setAttribute('viewBox', '0 0 ' + (slots * LED_CELL) + ' 54');
     svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
     svg.setAttribute('focusable', 'false');
     svg.setAttribute('aria-hidden', 'true');
     var KEYS = 'abcdefg';
-    for (var i = 0; i < s.length; i++) {
-      var ch = s.charAt(i);
-      var cell = document.createElementNS(LED_NS, 'g');
-      cell.setAttribute('transform', 'translate(' + (i * LED_CELL) + ' 0)');
+    for (var i = 0; i < slots; i++) {
+      var cell = cells[i - pad] || { ch: '', dot: false };
+      var g = document.createElementNS(LED_NS, 'g');
+      g.setAttribute('transform', 'translate(' + (i * LED_CELL) + ' 0)');
       var ghostSegs = [], litSegs = [], j, pts;
-      if (ch === '.') {
-        ghostSegs.push(ledPoly(LED_DOT));
-        litSegs.push(ledPoly(LED_DOT));
-      } else {
-        for (j = 0; j < 7; j++) ghostSegs.push(ledPoly(LED_SEGPTS[KEYS.charAt(j)]));
-        pts = LED_GLYPHS[ch] || '';
-        for (j = 0; j < pts.length; j++) litSegs.push(ledPoly(LED_SEGPTS[pts.charAt(j)]));
-      }
-      cell.appendChild(ledGroup('led-ghost', ghostSegs));
-      cell.appendChild(ledGroup('led-lit', litSegs));
-      svg.appendChild(cell);
+      for (j = 0; j < 7; j++) ghostSegs.push(ledPoly(LED_SEGPTS[KEYS.charAt(j)]));
+      ghostSegs.push(ledPoly(LED_DOT));
+      pts = LED_GLYPHS[cell.ch] || '';
+      for (j = 0; j < pts.length; j++) litSegs.push(ledPoly(LED_SEGPTS[pts.charAt(j)]));
+      if (cell.dot) litSegs.push(ledPoly(LED_DOT));
+      g.appendChild(ledGroup('led-ghost', ghostSegs));
+      g.appendChild(ledGroup('led-lit', litSegs));
+      svg.appendChild(g);
     }
     return svg;
   }
 
   // Anzeige setzen: textContent bleibt die Klartext-Version (Tests, Screen-
-  // Reader), im Browser zusätzlich die 7-Segment-Glyphen als SVG. textOverride
-  // überschreibt den Klartext (z. B. Glyphen 'Err' bei Klartext 'Error').
+  // Reader). Die sichtbare LED-Stick-Grafik zeichnet renderLedPanel().
   function setLed(node, str, textOverride) {
     if (!node) return;
     node.textContent = textOverride !== undefined ? textOverride : str;
-    if (typeof node.querySelector === 'function') {
-      while (node.firstChild) node.removeChild(node.firstChild);
-      if (str) node.appendChild(ledSVG(str));
+  }
+
+  function renderLedPanel(mainStr, expStr) {
+    if (!el.ledPanel || typeof el.ledPanel.appendChild !== 'function') return;
+    while (el.ledPanel.firstChild) el.ledPanel.removeChild(el.ledPanel.firstChild);
+    var cells = [];
+    if (power) {
+      ledPushString(cells, mainStr, false);
+      ledPushString(cells, expStr, true); // 'E' ist keine eigene Stelle
     }
+    el.ledPanel.appendChild(ledSVG(cells));
   }
 
   function render() {
     if (!el.display) return;
+    var vMain = '', vExp = '';
     if (!power) {
       setLed(el.display, '');
       if (el.exponent) setLed(el.exponent, '');
-      return;
-    }
-    if (error) {
+    } else if (error) {
       setLed(el.display, 'Err', 'Error');
       if (el.exponent) setLed(el.exponent, '');
+      vMain = 'Err';
       if (el.display) el.display.setAttribute('aria-label', 'Anzeige: Error');
     } else if (entering || eeMode) {
       setLed(el.display, entryText);
-      if (el.exponent) {
-        setLed(el.exponent, eeMode
-          ? 'E' + (eeSign < 0 ? '-' : '') + eeDigits
-          : '');
-      }
+      var eeText = eeMode ? 'E' + (eeSign < 0 ? '-' : '') + eeDigits : '';
+      if (el.exponent) setLed(el.exponent, eeText);
+      vMain = entryText; vExp = eeText;
       if (el.display) el.display.setAttribute('aria-label', 'Anzeige: ' + entryText);
     } else {
       var f = formatValue(current);
       setLed(el.display, f.main);
       if (el.exponent) setLed(el.exponent, f.exp);
+      vMain = f.main; vExp = f.exp;
       if (el.display) el.display.setAttribute('aria-label', 'Anzeige: ' + f.main + f.exp);
     }
+    renderLedPanel(vMain, vExp);
     setIndicator(el.ind2nd, second);
     if (el.calculator) el.calculator.classList.toggle('calculator--inv', second);
     setIndicator(el.indM, memory !== 0);
@@ -927,6 +951,7 @@
   function init() {
     el.display = $('display');
     el.exponent = $('exponent');
+    el.ledPanel = $('led-panel');
     el.displayBox = document.querySelector('.display');
     el.calculator = document.querySelector('.calculator');
     el.ind2nd = $('ind-2nd');
