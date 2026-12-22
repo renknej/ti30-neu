@@ -63,6 +63,15 @@ body {
 
 .calculator {
   width: min(384px, 100%);
+  /* Seitenverhältnis wie am Original (hohes, schmales Gerät ≈ 9:16).
+     Die Höhe folgt der Breite; max-width begrenzt sie so, dass das Gerät
+     auf Smartphone-Displays immer vollständig in den Viewport passt. */
+  max-width: calc((100vh - 28px - var(--sat) - var(--sab)) * 9 / 16);
+  max-width: calc((100dvh - 28px - var(--sat) - var(--sab)) * 9 / 16);
+  aspect-ratio: 9 / 16;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
   padding: 11px 12px 13px;
   border-radius: 14px 14px 18px 18px;
   background: linear-gradient(105deg, #050505 0%, #2e2e2e 7%, #101010 28%,
@@ -95,6 +104,7 @@ body {
    ========================================================================== */
 
 .display-unit {
+  flex: none;
   padding: 7px;
   border-radius: 8px 8px 6px 6px;
   background: linear-gradient(180deg, #ececec 0%, #c2c2c2 45%, #8a8a8a 100%);
@@ -108,18 +118,33 @@ body {
    am Original nehmen die Ziffern nur einen schmalen Streifen der Fensterhöhe
    ein, darüber und darunter bleibt viel dunkles Rot. */
 .display {
+  position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   height: 86px;
-  padding: 0 18px;
+  height: 24cqw;
+  padding: 14px 18px 0;
+  padding: 3cqw 5cqw 0;
   border-radius: 3px;
+  /* gleichmäßig tiefrotes, transluzentes Filterglas wie am Original:
+     Ziffern oben, darunter bleibt viel dunkles Rot */
   background:
-    repeating-linear-gradient(0deg, rgba(255, 60, 30, 0.05) 0 2px, transparent 2px 4px),
-    linear-gradient(180deg, rgba(150, 30, 14, 0.45) 0%, #330a04 38%,
-      var(--led-bg) 70%, #120302 100%);
+    linear-gradient(180deg, #8c1a09 0%, #5c1206 9%, #3c0c04 30%,
+      #260703 62%, #180402 100%);
   box-shadow:
     inset 0 3px 12px rgba(0, 0, 0, 0.9),
     inset 0 -1px 0 rgba(255, 90, 60, 0.12);
+}
+/* angeschrägte Glasfase am Fensteroberrand (Lichtkante wie am Original) */
+.display::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 16%;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(178deg, rgba(255, 110, 70, 0.38) 0%,
+    rgba(150, 30, 12, 0.12) 55%, transparent 100%);
+  pointer-events: none;
 }
 
 .display__readout {
@@ -144,10 +169,11 @@ body {
 .display__value { color: var(--led-red); }
 .display__exp { color: var(--led-red); }
 
-.display__value svg.led { display: block; height: clamp(30px, 9vw, 36px); width: auto; }
-.display__exp svg.led { display: block; height: clamp(17px, 5vw, 22px); width: auto; }
+.display__value svg.led { display: block; height: clamp(30px, 9vw, 36px); height: 11.5cqw; width: auto; }
+.display__exp svg.led { display: block; height: clamp(17px, 5vw, 22px); height: 5.6cqw; width: auto; }
 
-.led-ghost polygon { fill: rgba(255, 65, 45, 0.18); }
+/* unbeleuchtete Segmente: nur als kaum sichtbarer Schimmer (wie am Original) */
+.led-ghost polygon { fill: rgba(255, 65, 45, 0.09); }
 .led-lit polygon { fill: currentColor; }
 .led-lit {
   /* Dünner LED-Schimmer statt Bloß-Glow: nur ein enger Halo */
@@ -174,12 +200,14 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 54px;
+  height: 42px;
+  height: 11cqw;
   padding: 0 14px;
   border-radius: 3px;
+  /* dunkelrotes, strukturiertes Panel unter dem Fenster */
   background:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 3px),
-    linear-gradient(180deg, #242424 0%, #111 55%, #050505 100%);
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #2b1512 0%, #1d0d0a 55%, #100605 100%);
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
 }
 .display__texas {
@@ -189,10 +217,12 @@ body {
 }
 .display__brand-text {
   font-size: 13px;
+  font-size: 3.4cqw;
   font-weight: 700;
   letter-spacing: 0.18em;
-  color: #d8d8d8;
-  text-shadow: 0 1px 1px #000;
+  /* eingeprägt, wie am Original — dezent, nicht weiß */
+  color: #6d6660;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.9), 0 -1px 0 rgba(255, 255, 255, 0.10);
   white-space: nowrap;
 }
 
@@ -201,6 +231,10 @@ body {
    ========================================================================== */
 
 .keypad-plate {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   margin-top: 12px;
   padding: 10px 12px 12px;
   border-radius: 6px;
@@ -215,8 +249,10 @@ body {
 
 .keypad__model {
   margin: 0 2px 8px;
+  margin: 0 2px 2cqw;
   text-align: right;
   font-size: 18px;
+  font-size: 4.6cqw;
   font-weight: 800;
   letter-spacing: 0.04em;
   color: var(--print-black);
@@ -227,9 +263,13 @@ body {
    ========================================================================== */
 
 .keypad {
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: 1fr; /* Reihen teilen die Gehäusehöhe — kein Überlauf */
   gap: 4px;
+  gap: 1.1cqw;
 }
 
 .key {
@@ -239,7 +279,8 @@ body {
   flex-direction: column;
   align-items: center;
   padding: 3px 2px 6px;
-  min-height: 56px; /* Touch-Ziel */
+  padding: 1cqw 0.6cqw 1.8cqw;
+  min-height: 0; /* Touch-Ziel entsteht aus den 1fr-Reihen */
   border: 0;
   border-radius: 2px;
   background: transparent;
@@ -268,6 +309,7 @@ body {
   display: block;
   min-height: 1.25em;
   font-size: clamp(13px, 3.8vw, 15px);
+  font-size: 3.7cqw;
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: 0.01em;
@@ -285,7 +327,9 @@ body {
   width: 84%;
   max-width: 56px;
   height: clamp(22px, 6.5vw, 27px);
+  height: 5.6cqw;
   margin-top: 3px;
+  margin-top: 1cqw;
   border-radius: 4px;
   background: linear-gradient(180deg, #4a4a4a 0%, #141414 55%, #000 100%);
   box-shadow:
@@ -308,15 +352,10 @@ body {
    Responsiv / kurze Viewports
    ========================================================================== */
 
+/* Kurze Viewports: Gehäuse + Inneres skalieren über aspect-ratio und cqw
+   bereits proportional mit — hier wird nur der Rand etwas kleiner. */
 @media (max-height: 620px) {
-  body { place-items: start center; }
-  .calculator { padding-top: 9px; }
-  .key { min-height: 48px; padding-bottom: 4px; }
-  .key__cap { height: 20px; }
-  .display { height: 72px; }
-  .display__value svg.led { height: clamp(26px, 8vw, 32px); }
-  .display__exp svg.led { height: clamp(14px, 4.5vw, 18px); }
-  .display__brand { height: 44px; }
+  body { place-items: start center; padding-top: 8px; padding-bottom: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
