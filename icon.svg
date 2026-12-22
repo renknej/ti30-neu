@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="TI-30 Icon">
+  <defs>
+    <linearGradient id="led" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#410d13"/>
+      <stop offset="1" stop-color="#24060a"/>
+    </linearGradient>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e4d9c0"/>
+      <stop offset="1" stop-color="#d3c7ab"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+
+  <!-- Hintergrund / Gehäuse-Rand -->
+  <rect width="512" height="512" fill="#17181a"/>
+
+  <!-- Gehäuse (dunkle Case, wie am Original) -->
+  <rect x="8" y="8" width="496" height="496" rx="42" fill="#2b2e33" stroke="#141517" stroke-width="4"/>
+
+  <!-- Display-Rahmen -->
+  <rect x="36" y="36" width="440" height="128" rx="14" fill="#111214"/>
+  <!-- rotes LED-Fenster -->
+  <rect x="52" y="52" width="408" height="96" rx="10" fill="url(#led)"/>
+
+  <!-- Ziffern: Glow-Schicht + scharfe Schicht -->
+  <text x="256" y="128" text-anchor="middle" font-family="Menlo, 'Courier New', monospace"
+        font-size="74" font-weight="700" fill="#ff2030" opacity="0.95" filter="url(#glow)">12345678</text>
+  <text x="256" y="128" text-anchor="middle" font-family="Menlo, 'Courier New', monospace"
+        font-size="74" font-weight="700" fill="#ff4757">12345678</text>
+
+  <!-- Markenstreifen -->
+  <text x="256" y="191" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif"
+        font-size="19" letter-spacing="3" fill="#b9bdc2" opacity="0.85">TEXAS INSTRUMENTS</text>
+
+  <!-- gebürstete Aluminium-Platte (beige wie am Original) -->
+  <rect x="36" y="200" width="440" height="276" rx="10" fill="url(#plate)"/>
+
+  <!-- Modellbezeichnung -->
+  <text x="452" y="238" text-anchor="end" font-family="'Helvetica Neue', Arial, sans-serif"
+        font-size="27" font-weight="700" fill="#3a3a3a">TI-30</text>
+
+  <!-- Tastenraster 5×8, schwarze Tasten -->
+  <g fill="#1e1f22" stroke="#0a0a0b" stroke-width="2">
+    <!-- Reihe 1 -->
+    <rect x="65"  y="246" width="62" height="18" rx="4"/><rect x="145" y="246" width="62" height="18" rx="4"/><rect x="225" y="246" width="62" height="18" rx="4"/><rect x="305" y="246" width="62" height="18" rx="4"/><rect x="385" y="246" width="62" height="18" rx="4"/>
+    <!-- Reihe 2 -->
+    <rect x="65"  y="274" width="62" height="18" rx="4"/><rect x="145" y="274" width="62" height="18" rx="4"/><rect x="225" y="274" width="62" height="18" rx="4"/><rect x="305" y="274" width="62" height="18" rx="4"/><rect x="385" y="274" width="62" height="18" rx="4"/>
+    <!-- Reihe 3 -->
+    <rect x="65"  y="302" width="62" height="18" rx="4"/><rect x="145" y="302" width="62" height="18" rx="4"/><rect x="225" y="302" width="62" height="18" rx="4"/><rect x="305" y="302" width="62" height="18" rx="4"/><rect x="385" y="302" width="62" height="18" rx="4"/>
+    <!-- Reihe 4 -->
+    <rect x="65"  y="330" width="62" height="18" rx="4"/><rect x="145" y="330" width="62" height="18" rx="4"/><rect x="225" y="330" width="62" height="18" rx="4"/><rect x="305" y="330" width="62" height="18" rx="4"/><rect x="385" y="330" width="62" height="18" rx="4"/>
+    <!-- Reihe 5 -->
+    <rect x="65"  y="358" width="62" height="18" rx="4"/><rect x="145" y="358" width="62" height="18" rx="4"/><rect x="225" y="358" width="62" height="18" rx="4"/><rect x="305" y="358" width="62" height="18" rx="4"/><rect x="385" y="358" width="62" height="18" rx="4"/>
+    <!-- Reihe 6 -->
+    <rect x="65"  y="386" width="62" height="18" rx="4"/><rect x="145" y="386" width="62" height="18" rx="4"/><rect x="225" y="386" width="62" height="18" rx="4"/><rect x="305" y="386" width="62" height="18" rx="4"/><rect x="385" y="386" width="62" height="18" rx="4"/>
+    <!-- Reihe 7 -->
+    <rect x="65"  y="414" width="62" height="18" rx="4"/><rect x="145" y="414" width="62" height="18" rx="4"/><rect x="225" y="414" width="62" height="18" rx="4"/><rect x="305" y="414" width="62" height="18" rx="4"/><rect x="385" y="414" width="62" height="18" rx="4"/>
+    <!-- Reihe 8 -->
+    <rect x="65"  y="442" width="62" height="18" rx="4"/><rect x="145" y="442" width="62" height="18" rx="4"/><rect x="225" y="442" width="62" height="18" rx="4"/><rect x="305" y="442" width="62" height="18" rx="4"/><rect x="385" y="442" width="62" height="18" rx="4"/>
+  </g>
+</svg>

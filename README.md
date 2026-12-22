@@ -36,6 +36,7 @@ Im Browser: `index.html?test=1` — Ergebnisse in Konsole und `<pre>`-Feld.
 | `test.js` | automatisierte Tests |
 | `build_ti30.sh` | Helper-Skript für die pi-gestützte Entwicklung |
 | `PLAN.md` | Design-/Umsetzungsplan |
+| `icon.svg` / `apple-touch-icon.png` | App-Icon (Favicon + iOS Touch-Icon), Vorbild: Foto des Originals |
 
 ## Lizenz
 
